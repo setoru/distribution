@@ -1,3 +1,6 @@
+//go:build include_obs
+// +build include_obs
+
 package obs
 
 import (

@@ -1,3 +1,6 @@
+//go:build include_obs
+// +build include_obs
+
 // Package obs provides a storagedriver.StorageDriver implementation to
 // store blobs in HuaweiCloud storage.
 //
@@ -702,9 +705,9 @@ func (d *driver) Delete(ctx context.Context, path string) error {
 				for _, err := range output.Errors {
 					errs = append(errs, errors.New(err.Message))
 				}
-				return storagedriver.Errors{
+				return storagedriver.Error{
 					DriverName: driverName,
-					Errs:       errs,
+					Enclosed:   errors.Join(errs...),
 				}
 			}
 		}
@@ -1007,7 +1010,7 @@ func (w *writer) Size() int64 {
 	return w.size
 }
 
-func (w *writer) Cancel(ctx context.Context) error {
+func (w *writer) Cancel() error {
 	if w.closed {
 		return fmt.Errorf("already closed")
 	} else if w.committed {
